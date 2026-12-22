@@ -24,7 +24,12 @@ jobs:
       - name: Build debug APK
         run: |
           echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
-          gradle assembleDebug
+          if ! gradle assembleDebug > build.log 2>&1; then
+            echo "=== BUILD FAILED ==="
+            tail -100 build.log
+            exit 1
+          fi
+          echo "=== BUILD OK ==="
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
